@@ -151,6 +151,9 @@ def handle_upload_command(args, client):
 
     display_operation_summary(client.stats)
 
+    if client.stats.get_stats()["failed_uploads"]:
+        sys.exit(1)
+
 
 def handle_download_command(args, client):
     """Handle the download command."""
@@ -186,7 +189,9 @@ def create_argument_parser():
         epilog="""
         This tool uses confidential client authentication. Ensure that the required
         environment variables (ONEDRIVE_CLIENT_ID, ONEDRIVE_TENANT_ID,
-        ONEDRIVE_CLIENT_SECRET, ONEDRIVE_USER_ID) are set before running.
+        ONEDRIVE_CLIENT_SECRET, and ONEDRIVE_USER_ID or ONEDRIVE_DRIVE_ID) are set
+        before running. ONEDRIVE_DRIVE_ID targets a specific drive, such as a
+        SharePoint document library, and wins over ONEDRIVE_USER_ID.
         The application must be granted the 'Files.ReadWrite.All' Application Permission
         in Azure AD and have received admin consent.
         """,

@@ -60,7 +60,7 @@ You will need to collect the following credentials from your app registration:
 - **Application (client) ID**
 - **Directory (tenant) ID**
 - **Client Secret Value**
-- **User ID** (The User Principal Name or Object ID of the target user)
+- **User ID** (The User Principal Name or Object ID of the target user), or a **Drive ID** to [target a SharePoint document library](#target-a-sharepoint-document-library)
 
 ### 2. Configure Environment Variables
 
@@ -85,6 +85,22 @@ $env:ONEDRIVE_USER_ID="<Target_User_ID_or_Email>"
 ```
 
 Remember to reload your shell or open a new terminal to apply the changes.
+
+#### Target a SharePoint Document Library
+
+By default, odman uses the OneDrive of `ONEDRIVE_USER_ID`. To use another drive, such as a SharePoint document library, set its drive ID:
+
+```sh
+export ONEDRIVE_DRIVE_ID="<Target_Drive_ID>"
+```
+
+When `ONEDRIVE_DRIVE_ID` is set, `ONEDRIVE_USER_ID` is not needed and is ignored. Remote paths start at the root of the library, so leave out the library name (such as `Shared Documents`).
+
+To find the drive ID, list the libraries of the site with Microsoft Graph and take the `id` of the library:
+
+```
+GET https://graph.microsoft.com/v1.0/sites/{hostname}:/sites/{site-name}:/drives
+```
 
 ### 3. Usage
 
@@ -125,6 +141,8 @@ odman upload file1.txt file2.jpg file3.pdf
 - -w, --max-workers: Max number of parallel uploads (default: 3)
 
 - --no-progress: Disable the progress bar
+
+The command exits with status 1 if any file fails to upload.
 
 #### Download
 
