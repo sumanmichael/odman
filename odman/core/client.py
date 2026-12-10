@@ -1,12 +1,13 @@
 """Core OneDrive client for OneDrive Manager (odman)."""
 
+import os
 import requests
 import time
 from urllib.parse import quote
 from typing import Callable
 from rich.console import Console
 
-from odman.core.config import GRAPH_API_ENDPOINT
+from odman.core.config import GRAPH_API_ENDPOINT, ENV_DRIVE_ID
 from odman.core.auth import OneDriveAuth
 from odman.core.stats import OperationStats
 from odman.models.file import File
@@ -23,6 +24,7 @@ class OneDriveClient:
         """Initialize the OneDrive client."""
         self.auth = OneDriveAuth(client_id, client_secret, tenant_id)
         self.stats = OperationStats()
+        self.drive_id = os.getenv(ENV_DRIVE_ID)
 
         # Validate and set max_workers
         if max_workers < 1:
@@ -39,7 +41,13 @@ class OneDriveClient:
             self.max_workers = max_workers
 
     def get_api_base_url(self, user_id):
-        """Constructs the base URL for Graph API calls, targeting a specific user."""
+        """Constructs the base URL for Graph API calls.
+
+        Targets the drive in ONEDRIVE_DRIVE_ID (such as a SharePoint document
+        library) when it is set, else the OneDrive of the user.
+        """
+        if self.drive_id:
+            return f"{GRAPH_API_ENDPOINT}/drives/{self.drive_id}"
         return f"{GRAPH_API_ENDPOINT}/users/{user_id}/drive"
 
     def retry_request(

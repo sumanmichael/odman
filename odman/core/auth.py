@@ -5,7 +5,14 @@ import sys
 import msal
 from rich.console import Console
 
-from odman.core.config import SCOPES, ENV_CLIENT_ID, ENV_TENANT_ID, ENV_CLIENT_SECRET, ENV_USER_ID
+from odman.core.config import (
+    SCOPES,
+    ENV_CLIENT_ID,
+    ENV_TENANT_ID,
+    ENV_CLIENT_SECRET,
+    ENV_USER_ID,
+    ENV_DRIVE_ID,
+)
 
 console = Console()
 
@@ -68,11 +75,14 @@ class OneDriveAuth:
 
     @staticmethod
     def get_user_id():
-        """Get the target user ID from environment variables."""
+        """Get the target user ID from environment variables.
+
+        Can be None when a drive ID is set: the drive ID is then the target.
+        """
         user_id = os.getenv(ENV_USER_ID)
-        if not user_id:
+        if not user_id and not os.getenv(ENV_DRIVE_ID):
             console.print(
-                f"❌ [bold red]ERROR: Missing required environment variable: {ENV_USER_ID}"
+                f"❌ [bold red]ERROR: Missing required environment variable: {ENV_USER_ID} or {ENV_DRIVE_ID}"
             )
             sys.exit(1)
         return user_id
@@ -80,8 +90,10 @@ class OneDriveAuth:
     @staticmethod
     def validate_environment():
         """Validate that all required environment variables are set."""
-        required_vars = [ENV_CLIENT_ID, ENV_TENANT_ID, ENV_CLIENT_SECRET, ENV_USER_ID]
+        required_vars = [ENV_CLIENT_ID, ENV_TENANT_ID, ENV_CLIENT_SECRET]
         missing_vars = [var for var in required_vars if not os.getenv(var)]
+        if not os.getenv(ENV_USER_ID) and not os.getenv(ENV_DRIVE_ID):
+            missing_vars.append(f"{ENV_USER_ID} or {ENV_DRIVE_ID}")
 
         if missing_vars:
             console.print("❌ [bold red]ERROR: Missing required environment variables:")
