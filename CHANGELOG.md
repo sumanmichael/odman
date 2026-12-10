@@ -1,3 +1,9 @@
+## v0.3.0-alpha.1 (2026-12-10)
+
+### Feat
+
+- support a target drive ID and fail when an upload fails
+
 ## v0.3.0-alpha.0 (2025-08-04)
 
 ### Feat
